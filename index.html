@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Study Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F0EDE8;
+    --surface: #FDFAF4;
+    --border: #E2DDD7;
+    --ink: #2C2825;
+    --ink-soft: #7A736C;
+    --ink-faint: #B5AFA8;
+    --sage: #6A9B78;
+    --sage-light: #E4F0E8;
+    --teal: #4A9490;
+    --teal-light: #E0F0EF;
+    --amber: #C48A3A;
+    --amber-light: #FDF0E0;
+    --green: #5A9E6A;
+    --green-light: #EAF5EC;
+    --sky: #6A8FB0;
+    --sky-light: #E5EDF4;
+    --shadow: 0 4px 24px rgba(44,40,37,0.10), 0 1px 4px rgba(44,40,37,0.06);
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 85%, rgba(106,155,120,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 85% 15%, rgba(74,148,144,0.08) 0%, transparent 50%);
+    font-family: 'Nunito Sans', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 60px;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .hero-eyebrow {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+  .hero-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .hero-title span { color: var(--sage); }
+  .hero-sub {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    width: 100%;
+    max-width: 700px;
+  }
+
+  .deck-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 26px 22px;
+    text-decoration: none;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    transition: transform 0.18s, box-shadow 0.18s;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .deck-card:nth-child(1) { animation-delay: 0.08s; }
+  .deck-card:nth-child(2) { animation-delay: 0.14s; }
+  .deck-card:nth-child(3) { animation-delay: 0.20s; }
+  .deck-card:nth-child(4) { animation-delay: 0.26s; }
+
+  .deck-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(44,40,37,0.14), 0 2px 8px rgba(44,40,37,0.08);
+  }
+
+  .deck-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+  .icon-flip    { background: var(--sky-light); }
+  .icon-stars   { background: var(--amber-light); }
+  .icon-sort    { background: var(--green-light); }
+  .icon-audio   { background: var(--teal-light); }
+
+  .deck-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .label-flip  { color: var(--sky); }
+  .label-stars { color: var(--amber); }
+  .label-sort  { color: var(--green); }
+  .label-audio { color: var(--teal); }
+
+  .deck-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .deck-desc {
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .deck-arrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    margin-top: 6px;
+    transition: gap 0.15s;
+  }
+  .deck-card:hover .deck-arrow { gap: 10px; }
+  .arrow-flip  { color: var(--sky); }
+  .arrow-stars { color: var(--amber); }
+  .arrow-sort  { color: var(--green); }
+  .arrow-audio { color: var(--teal); }
+
+  .levels-row {
+    display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px;
+  }
+  .lvl-badge {
+    padding: 2px 8px;
+    border-radius: 100px;
+    background: rgba(44,40,37,0.06);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  footer {
+    margin-top: 52px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    animation: fadeUp 0.5s 0.35s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow">Orton-Gillingham · Levels 1–5</div>
+  <h1 class="hero-title">Word Study <span>Cards</span></h1>
+  <p class="hero-sub">Choose how you want to practice today. All decks cover phonograms, prefixes, suffixes, roots, rules, and heart words.</p>
+</div>
+
+<div class="cards-grid">
+
+  <a class="deck-card" href="v1_flip_and_quiz.html">
+    <div class="deck-icon icon-flip">📋</div>
+    <div class="deck-label label-flip">Version 1</div>
+    <div class="deck-title">Flip & Quiz</div>
+    <div class="deck-desc">Browse all cards by level and type. Tap any card to flip and see the answer. Great for independent study.</div>
+    <div class="levels-row">
+      <span class="lvl-badge">L1</span><span class="lvl-badge">L2</span><span class="lvl-badge">L3</span><span class="lvl-badge">L4</span><span class="lvl-badge">L5</span>
+    </div>
+    <div class="deck-arrow arrow-flip">Open deck →</div>
+  </a>
+
+  <a class="deck-card" href="v2_gamified_stars.html">
+    <div class="deck-icon icon-stars">⭐</div>
+    <div class="deck-label label-stars">Version 2</div>
+    <div class="deck-title">Stars & Streaks</div>
+    <div class="deck-desc">Flip the card, then mark Got It or Still Learning. Build your streak and earn stars as you go!</div>
+    <div class="levels-row">
+      <span class="lvl-badge">L1</span><span class="lvl-badge">L2</span><span class="lvl-badge">L3</span><span class="lvl-badge">L4</span><span class="lvl-badge">L5</span>
+    </div>
+    <div class="deck-arrow arrow-stars">Open deck →</div>
+  </a>
+
+  <a class="deck-card" href="v3_self_paced_sort.html">
+    <div class="deck-icon icon-sort">📚</div>
+    <div class="deck-label label-sort">Version 3</div>
+    <div class="deck-title">Sort Your Cards</div>
+    <div class="deck-desc">Flip each card and sort it into Got It or Still Learning. Watch your two piles grow as you work through the deck.</div>
+    <div class="levels-row">
+      <span class="lvl-badge">L1</span><span class="lvl-badge">L2</span><span class="lvl-badge">L3</span><span class="lvl-badge">L4</span><span class="lvl-badge">L5</span>
+    </div>
+    <div class="deck-arrow arrow-sort">Open deck →</div>
+  </a>
+
+  <a class="deck-card" href="v4_say_it_out_loud.html">
+    <div class="deck-icon icon-audio">🎤</div>
+    <div class="deck-label label-audio">Version 4</div>
+    <div class="deck-title">Say It Out Loud</div>
+    <div class="deck-desc">Each card gives you a spoken prompt — say the sound or meaning out loud before flipping to check yourself.</div>
+    <div class="levels-row">
+      <span class="lvl-badge">L1</span><span class="lvl-badge">L2</span><span class="lvl-badge">L3</span><span class="lvl-badge">L4</span><span class="lvl-badge">L5</span>
+    </div>
+    <div class="deck-arrow arrow-audio">Open deck →</div>
+  </a>
+
+</div>
+
+<footer>Western Massachusetts Learning Centers · Structured Literacy · Orton-Gillingham</footer>
+
+</body>
+</html>
