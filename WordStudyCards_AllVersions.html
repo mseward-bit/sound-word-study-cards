@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Study Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   GLOBAL / SHARED
+   ============================================================ */
+:root {
+  --bg: #F0EDE8;
+  --surface: #FDFAF4;
+  --border: #E2DDD7;
+  --ink: #2C2825;
+  --ink-soft: #7A736C;
+  --ink-faint: #B5AFA8;
+  --sage: #6A9B78;
+  --sage-light: #E4F0E8;
+  --teal: #4A9490;
+  --teal-light: #E0F0EF;
+  --amber: #C48A3A;
+  --amber-light: #FDF0E0;
+  --green: #5A9E6A;
+  --green-light: #EAF5EC;
+  --sky: #6A8FB0;
+  --sky-light: #E5EDF4;
+  --blush: #B8856A;
+  --blush-light: #F5EDE7;
+  --lavender: #8E7EC0;
+  --gold: #C4A040;
+  --gold-light: #FDF6E0;
+  --red-x: #C46A6A;
+  --green-check: #5A9E6A;
+  --shadow: 0 4px 24px rgba(44,40,37,0.10), 0 1px 4px rgba(44,40,37,0.06);
+  --radius: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  font-family: 'Nunito Sans', sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* SCREENS */
+.screen { display: none; flex-direction: column; align-items: center; min-height: 100vh; }
+.screen.active { display: flex; }
+
+/* BACK BUTTON */
+.back-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: none; border: 1.5px solid var(--border);
+  border-radius: 100px; padding: 6px 16px;
+  font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 700;
+  color: var(--ink-soft); cursor: pointer; transition: all 0.15s;
+}
+.back-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* SHARED CARD STYLES */
+.card-tag {
+  position: absolute; top: 13px; left: 16px;
+  font-family: 'Nunito', sans-serif; font-size: 0.62rem; font-weight: 800;
+  letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 9px; border-radius: 100px;
+}
+.tag-phonogram { background: var(--sky-light);   color: var(--sky); }
+.tag-prefix    { background: var(--sage-light);  color: var(--sage); }
+.tag-suffix    { background: var(--blush-light); color: var(--blush); }
+.tag-root      { background: #EDEAF5;            color: var(--lavender); }
+.tag-rule      { background: var(--gold-light);  color: var(--gold); }
+.tag-heart     { background: #F5E8E8;            color: #C47A7A; }
+.level-tag {
+  position: absolute; top: 13px; right: 16px;
+  font-size: 0.62rem; font-weight: 700; color: var(--ink-faint);
+  font-family: 'Nunito', sans-serif;
+}
+.card-scene {
+  perspective: 1000px; cursor: pointer;
+}
+.card-body {
+  width: 100%; height: 100%; position: relative;
+  transform-style: preserve-3d; transition: transform 0.47s cubic-bezier(.4,0,.2,1);
+}
+.card-body.flipped { transform: rotateY(180deg); }
+.card-face {
+  position: absolute; inset: 0; border-radius: var(--radius);
+  backface-visibility: hidden; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px 28px; gap: 8px; border: 1.5px solid var(--border); background: var(--surface);
+}
+.card-face.back { transform: rotateY(180deg); }
+.card-main {
+  font-family: 'Nunito', sans-serif; font-size: 3.8rem; font-weight: 900;
+  color: var(--ink); line-height: 1; letter-spacing: -2px; text-align: center;
+}
+.card-main.small  { font-size: 1.6rem; letter-spacing: -0.5px; }
+.card-main.xsmall { font-size: 1.1rem; letter-spacing: 0; font-weight: 700; }
+.flip-hint {
+  font-size: 0.68rem; color: var(--ink-faint); letter-spacing: 0.06em;
+  text-transform: uppercase; font-family: 'Nunito', sans-serif; font-weight: 700;
+  position: absolute; bottom: 13px;
+}
+.back-content { display: flex; flex-direction: column; gap: 9px; width: 100%; }
+.back-row { display: flex; flex-direction: column; gap: 2px; }
+.back-label {
+  font-family: 'Nunito', sans-serif; font-size: 0.6rem; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint);
+}
+.back-value {
+  font-family: 'Nunito', sans-serif; font-size: 1.35rem; font-weight: 900;
+  color: var(--ink); letter-spacing: -0.3px;
+}
+.back-value.small { font-size: 0.88rem; font-weight: 500; font-family: 'Nunito Sans', sans-serif; }
+
+/* SHARED PILLS */
+.level-pills, .type-pills {
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+  padding: 0 24px; width: 100%;
+}
+.level-pills { padding-bottom: 12px; }
+.type-pills  { padding-bottom: 18px; }
+
+.level-pill {
+  padding: 5px 14px; border-radius: 100px; border: 1.5px solid var(--border);
+  background: var(--surface); font-family: 'Nunito', sans-serif;
+  font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.16s; color: var(--ink-soft);
+}
+.type-pill {
+  padding: 4px 11px; border-radius: 100px; border: 1.5px solid var(--border);
+  background: transparent; font-family: 'Nunito', sans-serif;
+  font-size: 0.7rem; font-weight: 700; cursor: pointer; transition: all 0.16s; color: var(--ink-faint);
+}
+
+/* SHARED NAV BTNS */
+.nav-btn {
+  width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--border);
+  background: var(--surface); font-size: 1.1rem; cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center; color: var(--ink);
+  box-shadow: 0 1px 4px rgba(44,40,37,0.07);
+}
+.nav-btn:hover:not(:disabled) { background: var(--ink); color: #fff; border-color: var(--ink); }
+.nav-btn:disabled { opacity: 0.28; cursor: default; }
+.small-btn {
+  padding: 6px 16px; border-radius: 100px; border: 1.5px solid var(--border);
+  background: transparent; font-family: 'Nunito', sans-serif; font-size: 0.75rem;
+  font-weight: 700; cursor: pointer; color: var(--ink-soft); transition: all 0.15s;
+}
+.small-btn:hover { background: var(--border); }
+
+/* PROGRESS BAR */
+.progress-row {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; max-width: 460px;
+}
+.prog-track { flex: 1; height: 5px; background: var(--border); border-radius: 10px; overflow: hidden; }
+.prog-label { font-family: 'Nunito', sans-serif; font-size: 0.7rem; font-weight: 700; color: var(--ink-faint); white-space: nowrap; }
+
+/* SHARED HEADER */
+.app-header {
+  width: 100%; max-width: 600px;
+  padding: 22px 24px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.app-title { font-family: 'Nunito', sans-serif; font-size: 1.25rem; font-weight: 900; color: var(--ink); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   HUB SCREEN
+   ============================================================ */
+#hubScreen {
+  background-image:
+    radial-gradient(circle at 15% 85%, rgba(106,155,120,0.08) 0%, transparent 50%),
+    radial-gradient(circle at 85% 15%, rgba(74,148,144,0.08) 0%, transparent 50%);
+  padding: 48px 20px 60px;
+}
+.hero { text-align: center; margin-bottom: 48px; animation: fadeUp 0.5s ease both; }
+.hero-eyebrow {
+  font-family: 'Nunito', sans-serif; font-size: 0.72rem; font-weight: 800;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px;
+}
+.hero-title {
+  font-family: 'Nunito', sans-serif; font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 900; color: var(--ink); letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 14px;
+}
+.hero-title span { color: var(--sage); }
+.hero-sub { font-size: 0.95rem; color: var(--ink-soft); line-height: 1.6; max-width: 420px; margin: 0 auto; }
+
+.cards-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px; width: 100%; max-width: 700px;
+}
+.deck-card {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+  padding: 28px 26px 22px; text-decoration: none; color: var(--ink); box-shadow: var(--shadow);
+  transition: transform 0.18s, box-shadow 0.18s;
+  display: flex; flex-direction: column; gap: 10px; animation: fadeUp 0.5s ease both; cursor: pointer;
+}
+.deck-card:nth-child(1) { animation-delay: 0.08s; }
+.deck-card:nth-child(2) { animation-delay: 0.14s; }
+.deck-card:nth-child(3) { animation-delay: 0.20s; }
+.deck-card:nth-child(4) { animation-delay: 0.26s; }
+.deck-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(44,40,37,0.14), 0 2px 8px rgba(44,40,37,0.08); }
+
+.deck-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 4px; }
+.icon-flip  { background: var(--sky-light); }
+.icon-stars { background: var(--amber-light); }
+.icon-sort  { background: var(--green-light); }
+.icon-audio { background: var(--teal-light); }
+
+.deck-label { font-family: 'Nunito', sans-serif; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 2px; }
+.label-flip  { color: var(--sky); }
+.label-stars { color: var(--amber); }
+.label-sort  { color: var(--green); }
+.label-audio { color: var(--teal); }
+
+.deck-title { font-family: 'Nunito', sans-serif; font-size: 1.2rem; font-weight: 900; color: var(--ink); letter-spacing: -0.3px; }
+.deck-desc  { font-size: 0.84rem; color: var(--ink-soft); line-height: 1.55; flex: 1; }
+
+.deck-arrow { display: flex; align-items: center; gap: 6px; font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 800; margin-top: 6px; transition: gap 0.15s; }
+.deck-card:hover .deck-arrow { gap: 10px; }
+.arrow-flip  { color: var(--sky); }
+.arrow-stars { color: var(--amber); }
+.arrow-sort  { color: var(--green); }
+.arrow-audio { color: var(--teal); }
+
+.lvl-badge { padding: 2px 8px; border-radius: 100px; background: rgba(44,40,37,0.06); font-family: 'Nunito', sans-serif; font-size: 0.62rem; font-weight: 700; color: var(--ink-soft); }
+.levels-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+
+.hub-footer { margin-top: 52px; text-align: center; font-size: 0.75rem; color: var(--ink-faint); font-family: 'Nunito', sans-serif; font-weight: 600; }
+
+/* ============================================================
+   V1 — FLIP & QUIZ
+   ============================================================ */
+#v1Screen { padding-bottom: 48px; }
+#v1Screen .app-header { max-width: 680px; }
+#v1Screen .level-pills, #v1Screen .type-pills { max-width: 680px; }
+
+#v1Screen .level-pill.active           { background: var(--sage); border-color: var(--sage); color: #fff; }
+#v1Screen .type-pill.active            { border-color: currentColor; }
+#v1Screen .type-pill.t-phonogram.active{ color: var(--sky);      border-color: var(--sky);      background: var(--sky-light); }
+#v1Screen .type-pill.t-prefix.active   { color: var(--sage);     border-color: var(--sage);     background: var(--sage-light); }
+#v1Screen .type-pill.t-suffix.active   { color: var(--blush);    border-color: var(--blush);    background: var(--blush-light); }
+#v1Screen .type-pill.t-root.active     { color: var(--lavender); border-color: var(--lavender); background: #EDEAF5; }
+#v1Screen .type-pill.t-rule.active     { color: var(--gold);     border-color: var(--gold);     background: var(--gold-light); }
+#v1Screen .type-pill.t-heart.active    { color: #C47A7A;         border-color: #C47A7A;         background: #F5E8E8; }
+
+#v1Screen .progress-bar-wrap { width: 100%; max-width: 480px; padding: 0 28px; margin-bottom: 24px; }
+#v1Screen .progress-bar-track { height: 5px; background: var(--border); border-radius: 10px; overflow: hidden; }
+#v1Screen .progress-bar-fill  { height: 100%; background: var(--sage); border-radius: 10px; transition: width 0.4s; }
+#v1Screen .progress-label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--ink-faint); font-family: 'Nunito', sans-serif; font-weight: 600; margin-top: 6px; letter-spacing: 0.03em; }
+
+#v1Screen .card-scene { width: 440px; max-width: 94vw; height: 260px; margin-bottom: 28px; }
+#v1Screen .prog-fill  { background: var(--sage); }
+
+#v1Screen .nav-row { display: flex; gap: 12px; align-items: center; margin-bottom: 32px; }
+#v1Screen .flip-btn {
+  padding: 12px 32px; border-radius: 100px; border: none;
+  background: var(--ink); color: #fff; font-family: 'Nunito', sans-serif;
+  font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: all 0.15s;
+}
+#v1Screen .flip-btn:hover { background: var(--sage); }
+.shuffle-btn {
+  width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--border);
+  background: var(--surface); font-size: 1rem; cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(44,40,37,0.07);
+}
+.shuffle-btn:hover { background: var(--sage-light); border-color: var(--sage); }
+
+/* ============================================================
+   V2 — STARS & STREAKS
+   ============================================================ */
+#v2Screen { padding-bottom: 48px; }
+#v2Screen .app-header { max-width: 520px; }
+#v2Screen .level-pills { max-width: 520px; }
+#v2Screen .app-title span { color: var(--gold); }
+#v2Screen .level-pill.active { background: var(--sage); border-color: var(--sage); color: #fff; }
+
+.stats-bar {
+  display: flex; gap: 18px; align-items: center;
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 100px;
+  padding: 7px 18px; margin: 0 24px 16px;
+  width: calc(100% - 48px); max-width: 472px; justify-content: space-around;
+}
+.stat { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.stat-val { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.2rem; color: var(--ink); }
+.stat-val.streak  { color: var(--gold); }
+.stat-val.correct { color: var(--green-check); }
+.stat-label { font-size: 0.62rem; font-weight: 600; font-family: 'Nunito', sans-serif; color: var(--ink-faint); letter-spacing: 0.08em; text-transform: uppercase; }
+
+.stars-row { display: flex; gap: 4px; margin-bottom: 14px; align-items: center; min-height: 28px; }
+.star { font-size: 1.3rem; opacity: 0.22; transition: all 0.3s; }
+.star.lit { opacity: 1; animation: pop 0.3s ease; }
+@keyframes pop { 0%{transform:scale(0.5)} 60%{transform:scale(1.3)} 100%{transform:scale(1)} }
+
+#v2Screen .card-scene { width: 420px; max-width: 92vw; height: 240px; margin-bottom: 18px; }
+
+.answer-row { display: flex; gap: 12px; margin-bottom: 18px; width: 420px; max-width: 92vw; }
+.ans-btn {
+  flex: 1; padding: 13px; border-radius: 14px; border: 2px solid var(--border);
+  background: var(--surface); font-family: 'Nunito', sans-serif; font-size: 0.9rem;
+  font-weight: 800; cursor: pointer; transition: all 0.15s; color: var(--ink);
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  box-shadow: 0 2px 8px rgba(44,40,37,0.07);
+}
+.ans-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(44,40,37,0.12); }
+.ans-btn.got-it  { border-color: var(--green-check); color: var(--green-check); background: #EDF7EF; }
+.ans-btn.got-it:hover:not(:disabled)  { background: var(--green-check); color: #fff; }
+.ans-btn.missed  { border-color: var(--red-x); color: var(--red-x); background: #F7EDED; }
+.ans-btn.missed:hover:not(:disabled)  { background: var(--red-x); color: #fff; }
+.ans-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+
+#v2Screen .progress-row { max-width: 420px; margin-bottom: 8px; }
+#v2Screen .prog-fill { background: var(--sage); }
+.shuffle-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+
+.celebration {
+  position: fixed; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; z-index: 200;
+  background: rgba(242,240,236,0.92); backdrop-filter: blur(6px);
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.celeb-emoji { font-size: 5rem; margin-bottom: 16px; animation: bounce 0.5s ease; }
+@keyframes bounce { 0%{transform:scale(0.3)} 60%{transform:scale(1.2)} 100%{transform:scale(1)} }
+.celeb-title { font-family: 'Nunito', sans-serif; font-size: 2rem; font-weight: 900; color: var(--ink); margin-bottom: 8px; }
+.celeb-sub { font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 28px; }
+.celeb-btn {
+  padding: 13px 36px; border-radius: 100px; border: none;
+  background: var(--ink); color: #fff; font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem; font-weight: 800; cursor: pointer; transition: background 0.15s;
+  margin: 6px;
+}
+.celeb-btn:hover { background: var(--sage); }
+.celeb-btn.sec { background: transparent; border: 1.5px solid var(--border); color: var(--ink-soft); }
+.celeb-btn.sec:hover { background: var(--border); }
+
+/* ============================================================
+   V3 — SORT YOUR CARDS
+   ============================================================ */
+#v3Screen { padding-bottom: 48px; }
+#v3Screen .app-header { max-width: 720px; }
+#v3Screen .app-title span { color: var(--green); }
+#v3Screen .level-pills { max-width: 720px; }
+#v3Screen .level-pill.active { background: var(--sage); border-color: var(--sage); color: #fff; }
+
+.sort-layout {
+  display: flex; gap: 14px; width: 100%; max-width: 720px;
+  padding: 0 16px; align-items: flex-start;
+}
+.pile {
+  flex: 1; border-radius: var(--radius); border: 2px dashed var(--border);
+  padding: 13px 11px; min-height: 120px; transition: border-color 0.2s;
+}
+.pile.learning { border-color: var(--amber); background: rgba(196,138,58,0.04); }
+.pile.mastered { border-color: var(--green);  background: rgba(90,158,106,0.04); }
+.pile-header { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1.5px solid var(--border); }
+.pile-title  { font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); }
+.pile-count  { margin-left: auto; font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 900; color: var(--ink-faint); }
+.pile.learning .pile-title, .pile.learning .pile-count { color: var(--amber); }
+.pile.mastered .pile-title, .pile.mastered .pile-count { color: var(--green); }
+.mini-card {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 6px 9px; margin-bottom: 5px; font-family: 'Nunito', sans-serif;
+  font-size: 0.76rem; font-weight: 700; color: var(--ink); cursor: pointer;
+  transition: all 0.14s; display: flex; align-items: center; gap: 6px;
+}
+.mini-card:hover { box-shadow: 0 2px 8px rgba(44,40,37,0.1); transform: translateY(-1px); }
+.mc-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.dot-phonogram { background: var(--sky); }
+.dot-prefix    { background: var(--sage); }
+.dot-suffix    { background: var(--blush); }
+.dot-root      { background: var(--lavender); }
+.dot-rule      { background: var(--gold); }
+.dot-heart     { background: #C47A7A; }
+
+.study-col { width: 260px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 11px; }
+#v3Screen .card-scene  { width: 100%; height: 200px; }
+#v3Screen .card-main   { font-size: 2.8rem; }
+#v3Screen .card-main.small  { font-size: 1.3rem; }
+#v3Screen .card-main.xsmall { font-size: 0.95rem; }
+#v3Screen .back-value  { font-size: 1.05rem; }
+#v3Screen .progress-row { width: 100%; margin: 0; }
+#v3Screen .prog-fill { background: var(--green); }
+
+.sort-btns { display: flex; gap: 8px; width: 100%; }
+.sort-btn {
+  flex: 1; padding: 10px 8px; border-radius: 12px; border: 2px solid;
+  font-family: 'Nunito', sans-serif; font-size: 0.8rem; font-weight: 800;
+  cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.sort-btn.learning { border-color: var(--amber); color: var(--amber); background: var(--amber-light); }
+.sort-btn.learning:hover:not(:disabled) { background: var(--amber); color: #fff; }
+.sort-btn.mastered { border-color: var(--green);  color: var(--green);  background: var(--green-light); }
+.sort-btn.mastered:hover:not(:disabled) { background: var(--green); color: #fff; }
+.sort-btn:disabled { opacity: 0.3; cursor: default; }
+.sort-btn .btn-icon  { font-size: 1.1rem; }
+.sort-btn .btn-label { font-size: 0.72rem; }
+.small-btns { display: flex; gap: 8px; }
+.done-state { text-align: center; padding: 20px 10px; }
+.done-state .done-emoji { font-size: 2.5rem; }
+.done-state .done-msg   { font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--ink-soft); margin-top: 8px; }
+
+/* ============================================================
+   V4 — SAY IT OUT LOUD
+   ============================================================ */
+#v4Screen { padding-bottom: 48px; }
+#v4Screen .app-header { max-width: 540px; }
+#v4Screen .level-pills, #v4Screen .type-pills { max-width: 540px; }
+#v4Screen .app-title span { color: var(--teal); }
+#v4Screen .level-pill.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+#v4Screen .type-pill.active  { color: var(--teal); border-color: var(--teal); background: var(--teal-light); }
+
+.prompt-box {
+  background: var(--teal-light); border: 2px solid var(--teal);
+  border-radius: 14px; padding: 12px 22px; margin: 0 24px 18px;
+  max-width: 492px; width: calc(100% - 48px); text-align: center;
+}
+.prompt-text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.88rem; color: var(--teal); }
+
+.speak-prompt {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.72rem; color: var(--teal); font-family: 'Nunito', sans-serif;
+  font-weight: 800; letter-spacing: 0.03em;
+  background: var(--teal-light); padding: 5px 14px; border-radius: 100px; margin-top: 4px;
+}
+.pulse { animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+#v4Screen .card-scene { width: 440px; max-width: 92vw; height: 260px; margin-bottom: 18px; }
+#v4Screen .progress-row { max-width: 440px; margin-bottom: 12px; }
+#v4Screen .prog-fill { background: var(--teal); }
+
+.reveal-btn {
+  padding: 11px 28px; border-radius: 100px; border: none;
+  background: var(--teal); color: #fff; font-family: 'Nunito', sans-serif;
+  font-size: 0.88rem; font-weight: 800; cursor: pointer; transition: all 0.15s;
+}
+.reveal-btn:hover { background: var(--ink); }
+
+.checklist {
+  width: 440px; max-width: 92vw; background: var(--surface);
+  border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 16px; margin-bottom: 14px;
+}
+.checklist-title { font-family: 'Nunito', sans-serif; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 9px; }
+.checklist-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.chk-item {
+  padding: 4px 11px; border-radius: 100px; border: 1.5px solid var(--border);
+  background: transparent; font-family: 'Nunito', sans-serif; font-size: 0.72rem;
+  font-weight: 700; cursor: pointer; transition: all 0.15s; color: var(--ink-soft);
+}
+.chk-item.checked { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+#v4Screen .nav-row { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+
+@media (max-width: 600px) {
+  .sort-layout { flex-direction: column; }
+  .study-col { width: 100%; }
+  .pile { width: 100%; }
+}
+@media (max-width: 480px) {
+  .cards-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HUB SCREEN
+     ============================================================ -->
+<div id="hubScreen" class="screen active">
+  <div class="hero">
+    <div class="hero-eyebrow">Orton-Gillingham · Levels 1–5</div>
+    <h1 class="hero-title">Word Study <span>Cards</span></h1>
+    <p class="hero-sub">Choose how you want to practice today. All decks cover phonograms, prefixes, suffixes, roots, rules, and heart words.</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="deck-card" onclick="showScreen('v1Screen')">
+      <div class="deck-icon icon-flip">📋</div>
+      <div class="deck-label label-flip">Version 1</div>
+      <div class="deck-title">Flip &amp; Quiz</div>
+      <div class="deck-desc">Browse all cards by level and type. Tap any card to flip and see the answer. Great for independent study.</div>
+      <div class="levels-row"><span class="lvl-badge">L1</span><span class="lvl-badge">L2</span><span class="lvl-badge">L3</span><span class="lvl-badge">L4</span><span class="lvl-badge">L5</span></div>
+      <div class="deck-arrow arrow-flip">Open deck →</div>
+    </div>
+
+    <div class="deck-card" onclick="showScreen('v2Screen')">
+      <div class="deck-icon icon-stars">⭐</div>
+      <div class="deck-label label-stars">Version 2</div>
+      <div class="deck-title">Stars &amp; Streaks</div>
+      <div class="deck-desc">Flip the card, then mark Got It or Still Learning. Build your streak and earn stars as you go!</div>
+      <div class="levels-row"><span class="lvl-badge">L1</span><span class="lvl-badge">L2</span><span class="lvl-badge">L3</span><span class="lvl-badge">L4</span><span class="lvl-badge">L5</span></div>
+      <div class="deck-arrow arrow-stars">Open deck →</div>
+    </div>
+
+    <div class="deck-card" onclick="showScreen('v3Screen')">
+      <div class="deck-icon icon-sort">📚</div>
+      <div class="deck-label label-sort">Version 3</div>
+      <div class="deck-title">Sort Your Cards</div>
+      <div class="deck-desc">Flip each card and sort it into Got It or Still Learning. Watch your two piles grow as you work through the deck.</div>
+      <div class="levels-row"><span class="lvl-badge">L1</span><span class="lvl-badge">L2</span><span class="lvl-badge">L3</span><span class="lvl-badge">L4</span><span class="lvl-badge">L5</span></div>
+      <div class="deck-arrow arrow-sort">Open deck →</div>
+    </div>
+
+    <div class="deck-card" onclick="showScreen('v4Screen')">
+      <div class="deck-icon icon-audio">🎤</div>
+      <div class="deck-label label-audio">Version 4</div>
+      <div class="deck-title">Say It Out Loud</div>
+      <div class="deck-desc">Each card gives you a spoken prompt — say the sound or meaning out loud before flipping to check yourself.</div>
+      <div class="levels-row"><span class="lvl-badge">L1</span><span class="lvl-badge">L2</span><span class="lvl-badge">L3</span><span class="lvl-badge">L4</span><span class="lvl-badge">L5</span></div>
+      <div class="deck-arrow arrow-audio">Open deck →</div>
+    </div>
+  </div>
+
+  <div class="hub-footer">Western Massachusetts Learning Centers · Structured Literacy · Orton-Gillingham</div>
+</div>
+
+<!-- ============================================================
+     V1 — FLIP & QUIZ
+     ============================================================ -->
+<div id="v1Screen" class="screen">
+  <div class="app-header">
+    <div class="app-title">Word Study <span style="color:var(--sage)">Cards</span></div>
+    <button class="back-btn" onclick="showScreen('hubScreen')">← Back</button>
+  </div>
+
+  <div class="level-pills" id="v1LevelPills"></div>
+  <div class="type-pills"  id="v1TypePills"></div>
+
+  <div class="progress-bar-wrap" style="width:100%;max-width:480px;padding:0 28px;margin-bottom:24px;">
+    <div class="progress-bar-track"><div class="progress-bar-fill" id="v1ProgressFill" style="width:0%"></div></div>
+    <div class="progress-label"><span id="v1ProgressText">Card 1 of 1</span><span id="v1DeckLabel"></span></div>
+  </div>
+
+  <div class="card-scene" id="v1CardScene" style="width:440px;max-width:94vw;height:260px;margin-bottom:28px;" onclick="v1Flip()">
+    <div class="card-body" id="v1CardBody">
+      <div class="card-face front" id="v1CardFront"></div>
+      <div class="card-face back"  id="v1CardBack"></div>
+    </div>
+  </div>
+
+  <div class="nav-row" id="v1NavRow" style="display:flex;gap:12px;align-items:center;margin-bottom:32px;">
+    <button class="nav-btn" id="v1PrevBtn" onclick="v1Prev()">←</button>
+    <button class="flip-btn" onclick="v1Flip()">Flip Card</button>
+    <button class="nav-btn" id="v1NextBtn" onclick="v1Next()">→</button>
+    <button class="shuffle-btn" title="Shuffle" onclick="v1Shuffle()">⇌</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     V2 — STARS & STREAKS
+     ============================================================ -->
+<div id="v2Screen" class="screen">
+  <div class="app-header">
+    <div class="app-title">Word Study <span>★</span> Stars</div>
+    <button class="back-btn" onclick="showScreen('hubScreen')">← Back</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-val correct" id="v2Correct">0</div><div class="stat-label">Correct</div></div>
+    <div class="stat"><div class="stat-val streak"  id="v2Streak">0</div><div class="stat-label">Streak</div></div>
+    <div class="stat"><div class="stat-val"         id="v2Total">0</div><div class="stat-label">Total</div></div>
+  </div>
+
+  <div class="level-pills" id="v2LevelPills" style="max-width:520px;"></div>
+  <div class="stars-row" id="v2StarsRow"></div>
+
+  <div class="progress-row" style="max-width:420px;margin:0 0 8px;padding:0 24px;width:100%;">
+    <div class="prog-track"><div class="prog-fill" id="v2ProgFill" style="width:0%;background:var(--sage)"></div></div>
+    <div class="prog-label" id="v2ProgLabel">1 / 1</div>
+  </div>
+
+  <div class="card-scene" style="width:420px;max-width:92vw;height:240px;margin-bottom:18px;" onclick="v2CardClick()">
+    <div class="card-body" id="v2CardBody">
+      <div class="card-face front" id="v2CardFront"></div>
+      <div class="card-face back"  id="v2CardBack"></div>
+    </div>
+  </div>
+
+  <div class="answer-row">
+    <button class="ans-btn missed" id="v2MissedBtn" onclick="v2Answer(false)" disabled>✗ Still Learning</button>
+    <button class="ans-btn got-it" id="v2GotItBtn"  onclick="v2Answer(true)"  disabled>✓ Got It!</button>
+  </div>
+
+  <div class="shuffle-row">
+    <button class="small-btn" onclick="v2Shuffle()">⇌ Shuffle</button>
+    <button class="small-btn" onclick="v2ResetStats()">↺ Reset Stats</button>
+  </div>
+
+  <div id="v2Celebration" class="celebration" style="display:none">
+    <div class="celeb-emoji" id="v2CelebEmoji">🎉</div>
+    <div class="celeb-title" id="v2CelebTitle">Amazing!</div>
+    <div class="celeb-sub"   id="v2CelebSub">You finished the deck!</div>
+    <button class="celeb-btn" onclick="v2Restart()">Play Again</button>
+    <button class="celeb-btn sec" onclick="showScreen('hubScreen')">← Back to Menu</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     V3 — SORT YOUR CARDS
+     ============================================================ -->
+<div id="v3Screen" class="screen">
+  <div class="app-header" style="max-width:720px;">
+    <div class="app-title">Sort Your <span style="color:var(--green)">Cards</span></div>
+    <button class="back-btn" onclick="showScreen('hubScreen')">← Back</button>
+  </div>
+
+  <div class="level-pills" id="v3LevelPills" style="max-width:720px;margin-bottom:12px;"></div>
+
+  <div class="sort-layout">
+    <!-- Still Learning pile -->
+    <div class="pile learning" id="v3LearningPile">
+      <div class="pile-header">
+        <span>📚</span>
+        <span class="pile-title">Still Learning</span>
+        <span class="pile-count" id="v3LearningCount">0</span>
+      </div>
+      <div id="v3LearningCards"></div>
+    </div>
+
+    <!-- Center study column -->
+    <div class="study-col">
+      <div class="progress-row" style="width:100%;margin:0;">
+        <div class="prog-track"><div class="prog-fill" id="v3ProgFill" style="width:0%;background:var(--green)"></div></div>
+        <div class="prog-label" id="v3ProgLabel">0 left</div>
+      </div>
+
+      <div class="card-scene" style="width:100%;height:200px;" onclick="v3Flip()">
+        <div class="card-body" id="v3CardBody">
+          <div class="card-face front" id="v3CardFront"></div>
+          <div class="card-face back"  id="v3CardBack"></div>
+        </div>
+      </div>
+
+      <div class="sort-btns">
+        <button class="sort-btn learning" id="v3LearningBtn" onclick="v3Sort('learning')" disabled>
+          <span class="btn-icon">📚</span><span class="btn-label">Still Learning</span>
+        </button>
+        <button class="sort-btn mastered" id="v3MasteredBtn" onclick="v3Sort('mastered')" disabled>
+          <span class="btn-icon">⭐</span><span class="btn-label">Got It!</span>
+        </button>
+      </div>
+
+      <div class="small-btns">
+        <button class="small-btn" onclick="v3Shuffle()">⇌ Shuffle</button>
+        <button class="small-btn" onclick="v3Reset()">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- Mastered pile -->
+    <div class="pile mastered" id="v3MasteredPile">
+      <div class="pile-header">
+        <span>⭐</span>
+        <span class="pile-title">Got It!</span>
+        <span class="pile-count" id="v3MasteredCount">0</span>
+      </div>
+      <div id="v3MasteredCards"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     V4 — SAY IT OUT LOUD
+     ============================================================ -->
+<div id="v4Screen" class="screen">
+  <div class="app-header" style="max-width:540px;">
+    <div class="app-title">Say It <span>Out Loud</span></div>
+    <button class="back-btn" onclick="showScreen('hubScreen')">← Back</button>
+  </div>
+
+  <div class="level-pills" id="v4LevelPills" style="max-width:540px;"></div>
+  <div class="type-pills"  id="v4TypePills"  style="max-width:540px;"></div>
+
+  <div class="prompt-box">
+    <div class="prompt-text"><span style="margin-right:6px">🎤</span><span id="v4PromptText">Look at the card — say the sound out loud before flipping!</span></div>
+  </div>
+
+  <div class="progress-row" style="max-width:440px;padding:0 24px;width:100%;margin-bottom:12px;">
+    <div class="prog-track"><div class="prog-fill" id="v4ProgFill" style="width:0%;background:var(--teal)"></div></div>
+    <div class="prog-label" id="v4ProgLabel">Card 1 of 1</div>
+  </div>
+
+  <div class="card-scene" style="width:440px;max-width:92vw;height:260px;margin-bottom:18px;" onclick="v4Flip()">
+    <div class="card-body" id="v4CardBody">
+      <div class="card-face front" id="v4CardFront"></div>
+      <div class="card-face back"  id="v4CardBack"></div>
+    </div>
+  </div>
+
+  <div class="checklist">
+    <div class="checklist-title">✓ I practiced saying…</div>
+    <div class="checklist-items" id="v4ChecklistItems"></div>
+  </div>
+
+  <div class="nav-row" style="display:flex;gap:10px;align-items:center;margin-bottom:16px;">
+    <button class="nav-btn" id="v4PrevBtn" onclick="v4Prev()">←</button>
+    <button class="reveal-btn" onclick="v4Flip()">Reveal Answer</button>
+    <button class="nav-btn" id="v4NextBtn" onclick="v4Next()">→</button>
+    <button class="small-btn" onclick="v4Shuffle()">⇌</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   SHARED CARD DATA & UTILITIES
+   ============================================================ */
+const TYPE_LABELS = {phonogram:'Phonogram',prefix:'Prefix',suffix:'Suffix',root:'Root',rule:'Rule',heart:'Heart Words'};
+const TYPES = Object.keys(TYPE_LABELS);
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function cardSize(text) {
+  if (text.length > 18) return 'xsmall';
+  if (text.length > 8)  return 'small';
+  return '';
+}
+
+/* ============================================================
+   SHARED CARD DATA
+   ============================================================ */
+const CARDS = [
+  // LEVEL 1 — Phonograms
+  {level:1,type:'phonogram',front:'short i',back:'Says /ĭ/ — closed syllable',examples:'sit, tip, fin, mix'},
+  {level:1,type:'phonogram',front:'short a',back:'Says /ă/ — closed syllable',examples:'cat, map, fan, trap'},
+  {level:1,type:'phonogram',front:'short o',back:'Says /ŏ/ — closed syllable',examples:'hot, frog, stop, box'},
+  {level:1,type:'phonogram',front:'short u',back:'Says /ŭ/ — closed syllable',examples:'cup, run, bus, jump'},
+  {level:1,type:'phonogram',front:'short e',back:'Says /ĕ/ — closed syllable',examples:'bed, hen, left, step'},
+  {level:1,type:'phonogram',front:'sh',back:'Consonant digraph — says /sh/',examples:'ship, fish, wish, shell'},
+  {level:1,type:'phonogram',front:'ch',back:'Consonant digraph — says /ch/',examples:'chin, bench, much, chip'},
+  {level:1,type:'phonogram',front:'wh',back:'Consonant digraph — says /hw/',examples:'when, where, which, wheel'},
+  {level:1,type:'phonogram',front:'th',back:'Digraph — voiced /ð/ or unvoiced /θ/',examples:'this, them / thin, bath'},
+  {level:1,type:'phonogram',front:'ck',back:'Says /k/ — used after a short vowel',examples:'back, lock, duck, trick'},
+  {level:1,type:'phonogram',front:'qu',back:'Says /kw/ — Q always followed by U',examples:'queen, quick, quiet, squid'},
+  {level:1,type:'phonogram',front:'a-e',back:'VCE — long /ā/ (Magic E)',examples:'cake, make, late, same'},
+  {level:1,type:'phonogram',front:'i-e',back:'VCE — long /ī/ (Magic E)',examples:'bike, fine, mile, time'},
+  {level:1,type:'phonogram',front:'o-e',back:'VCE — long /ō/ (Magic E)',examples:'home, note, rope, vote'},
+  {level:1,type:'phonogram',front:'u-e',back:'VCE — long /ū/ or /oo/ (Magic E)',examples:'cube, mule, tune / rude, rule'},
+  {level:1,type:'phonogram',front:'e-e',back:'VCE — long /ē/ (Magic E)',examples:'Pete, theme, scene, eve'},
+  {level:1,type:'phonogram',front:'-s',back:'Suffix: plural or present tense verb',examples:'cats /s/ · boxes /ĭz/ · runs /z/'},
+  {level:1,type:'phonogram',front:'-ing',back:'Suffix: present participle',examples:'running, jumping, eating'},
+  {level:1,type:'phonogram',front:'-ed',back:'Suffix: past tense — 3 sounds!',examples:'jumped /t/ · played /d/ · landed /ĭd/'},
+  {level:1,type:'prefix',front:'un-',back:'"not" or "opposite of"',examples:'unlike, unzip, undo, unhappy'},
+  {level:1,type:'prefix',front:'dis-',back:'"not"',examples:'dislike, disconnect, disagree'},
+  {level:1,type:'prefix',front:'non-',back:'"not"',examples:'nonfat, nonfiction, nonstop'},
+  {level:1,type:'prefix',front:'mis-',back:'"bad" or "wrongly"',examples:'misname, misspell, mistake'},
+  {level:1,type:'prefix',front:'in-',back:'"in" or "on"',examples:'inland, inside, include'},
+  {level:1,type:'rule',front:'FLoSS Rule',back:'After short vowel at end of 1-syllable word, double f, l, or s',examples:'cliff, bell, dress, stuff, pill'},
+  {level:1,type:'rule',front:'c/k Rule',back:'K before e, i, y — C before a, o, u',examples:'keep, kind / cat, cold, cup'},
+  {level:1,type:'rule',front:'k/ck Rule',back:'Use CK right after a short vowel',examples:'back, duck, lock, trick'},
+  {level:1,type:'rule',front:'Silent E Rule',back:'Final silent E makes the vowel say its long name',examples:'cake, bike, hope, cute'},
+  {level:1,type:'rule',front:'VCCV Pattern',back:'Divide between the two consonants',examples:'pic-nic, in-vite, Wis-con-sin'},
+  {level:1,type:'heart',front:'Heart Words L1',back:'Sight words — memorize by heart',examples:'the · a · said · was · are · were · to · do · of · is · you · does · has · what · been · have · too'},
+
+  // LEVEL 2
+  {level:2,type:'phonogram',front:'y (vowel)',back:'End of word: /ī/ in 1-syllable; /ē/ in 2+ syllables',examples:'my, fly / candy, happy'},
+  {level:2,type:'phonogram',front:'tch',back:'Trigraph /ch/ — after a short vowel',examples:'catch, fetch, pitch, notch'},
+  {level:2,type:'phonogram',front:'ai',back:'Vowel team — says /ā/ (mid-word)',examples:'rain, tail, sail, paid'},
+  {level:2,type:'phonogram',front:'ay',back:'Vowel team — says /ā/ (end of word)',examples:'play, say, stay, day'},
+  {level:2,type:'phonogram',front:'ou',back:'Vowel team — says /ow/',examples:'ouch, found, cloud, shout'},
+  {level:2,type:'phonogram',front:'ow',back:'Says /ow/ (plow) or /ō/ (snow)',examples:'cow, town / slow, grow'},
+  {level:2,type:'phonogram',front:'ee',back:'Vowel team — says /ē/',examples:'feed, tree, sleep, green'},
+  {level:2,type:'phonogram',front:'ea',back:'Vowel team — usually says /ē/',examples:'eat, heat, beach, read'},
+  {level:2,type:'phonogram',front:'oo',back:'Says /oo/ (moon) or /ŏŏ/ (book)',examples:'food, room / good, cook'},
+  {level:2,type:'phonogram',front:'ey',back:'Vowel team — says /ē/ at end of word',examples:'valley, money, key, donkey'},
+  {level:2,type:'phonogram',front:'igh',back:'Says /ī/',examples:'light, night, bright, fight'},
+  {level:2,type:'phonogram',front:'oa',back:'Vowel team — says /ō/',examples:'boat, coat, road, toast'},
+  {level:2,type:'phonogram',front:'ar',back:'R-controlled — says /är/',examples:'car, farm, star, art'},
+  {level:2,type:'phonogram',front:'or',back:'R-controlled — says /ôr/',examples:'fort, storm, porch, corn'},
+  {level:2,type:'phonogram',front:'er',back:'R-controlled — says /ûr/',examples:'fern, stern, serve, her'},
+  {level:2,type:'phonogram',front:'ir',back:'R-controlled — says /ûr/',examples:'girl, dirt, first, bird'},
+  {level:2,type:'phonogram',front:'ur',back:'R-controlled — says /ûr/',examples:'hurt, turn, purple, burn'},
+  {level:2,type:'phonogram',front:'kn',back:'Silent initial K — says /n/',examples:'knot, know, knight, knee'},
+  {level:2,type:'phonogram',front:'wr',back:'Silent initial W — says /r/',examples:'write, wrap, wrong, wrist'},
+  {level:2,type:'suffix',front:'-es',back:'Plural suffix "more than one"',examples:'boxes, wishes, churches'},
+  {level:2,type:'suffix',front:'-less',back:'"without"',examples:'hopeless, careless, endless'},
+  {level:2,type:'suffix',front:'-ful',back:'"full of"',examples:'hopeful, careful, joyful'},
+  {level:2,type:'suffix',front:'-ly',back:'"in a ___ manner" — adj → adverb',examples:'quickly, softly, happily'},
+  {level:2,type:'suffix',front:'-y',back:'"characterized by or inclined to"',examples:'rainy, sunny, muddy'},
+  {level:2,type:'suffix',front:'-or',back:'"one who or that which"',examples:'doctor, actor, sailor'},
+  {level:2,type:'suffix',front:'-er',back:'"more" (comparative) / "one who"',examples:'faster, teacher, runner'},
+  {level:2,type:'suffix',front:'-est',back:'"the most" (superlative)',examples:'fastest, biggest, tallest'},
+  {level:2,type:'prefix',front:'sub-',back:'"under, below"',examples:'subway, submarine, subset'},
+  {level:2,type:'prefix',front:'con-',back:'"with, together"',examples:'construct, connect, confirm'},
+  {level:2,type:'root',front:'struct',back:'"to build" (Latin)',examples:'structure, construct, instruct'},
+  {level:2,type:'root',front:'tract',back:'"to drag or pull" (Latin)',examples:'tractor, subtract, attract'},
+  {level:2,type:'rule',front:'111 Doubling Rule',back:'1 syllable · 1 short vowel · 1 final consonant → double before vowel suffix',examples:'running, bigger, stopped'},
+  {level:2,type:'heart',front:'Heart Words L2',back:'Sight words — memorize by heart',examples:'one · two · once · come · some · does · done · gone · they · only · there · where · would · could · should'},
+
+  // LEVEL 3
+  {level:3,type:'phonogram',front:'soft c',back:'C says /s/ before e, i, or y',examples:'city, cent, cycle, rice'},
+  {level:3,type:'phonogram',front:'soft g',back:'G says /j/ before e, i, or y',examples:'gem, giant, gym, page'},
+  {level:3,type:'phonogram',front:'-ge / -dge',back:'DGE after short vowel; GE after long vowel or r-controlled',examples:'fudge, edge / page, charge'},
+  {level:3,type:'phonogram',front:'oi',back:'Diphthong — says /oy/ (mid-word)',examples:'coin, join, soil, moist'},
+  {level:3,type:'phonogram',front:'oy',back:'Diphthong — says /oy/ (end of word)',examples:'boy, toy, joy, enjoy'},
+  {level:3,type:'phonogram',front:'ie',back:'Says /ī/ (pie) or /ē/ (piece)',examples:'pie, tie, die / piece, field'},
+  {level:3,type:'phonogram',front:'au',back:'Vowel team — says /aw/',examples:'August, haul, fault, cause'},
+  {level:3,type:'phonogram',front:'aw',back:'Vowel team — says /aw/ (end/before l,n)',examples:'saw, claw, draw, straw'},
+  {level:3,type:'phonogram',front:'ea (bread)',back:'Also says /ĕ/ (short e)',examples:'bread, head, spread, thread'},
+  {level:3,type:'phonogram',front:'ea (steak)',back:'Also says /ā/ (long a)',examples:'steak, break, great'},
+  {level:3,type:'phonogram',front:'oe',back:'Vowel team — says /ō/',examples:'toe, foe, doe, hoe'},
+  {level:3,type:'phonogram',front:'ph',back:'Digraph from Greek — says /f/',examples:'phone, photo, graph, alphabet'},
+  {level:3,type:'phonogram',front:'c+le',back:'Consonant + le syllable (final stable)',examples:'table, purple, turtle, little'},
+  {level:3,type:'phonogram',front:'-tion',back:'Final stable syllable — says /shun/',examples:'station, nation, action'},
+  {level:3,type:'phonogram',front:'-sion',back:'Final stable syllable — says /shun/ or /zhun/',examples:'vision, mission, tension'},
+  {level:3,type:'phonogram',front:'open syllable',back:'Syllable ends in a vowel — vowel says long sound',examples:'mu-sic, ba-by, spi-der, po-ny'},
+  {level:3,type:'prefix',front:'a-',back:'"in, on, to"',examples:'afloat, afoot, aside, away'},
+  {level:3,type:'prefix',front:'pre-',back:'"before"',examples:'prefix, preview, prepay, predict'},
+  {level:3,type:'prefix',front:'re-',back:'"again / back"',examples:'redo, return, rebuild, reread'},
+  {level:3,type:'prefix',front:'de-',back:'"away from / down"',examples:'decode, deform, deflate'},
+  {level:3,type:'prefix',front:'be-',back:'"make / cause to be"',examples:'belong, before, become'},
+  {level:3,type:'prefix',front:'trans-',back:'"across / through"',examples:'transport, transfer, translate'},
+  {level:3,type:'suffix',front:'-ness',back:'"state or quality of"',examples:'happiness, darkness, kindness'},
+  {level:3,type:'suffix',front:'-ment',back:'"result or state"',examples:'treatment, payment, movement'},
+  {level:3,type:'root',front:'form',back:'"shape" (Latin)',examples:'reform, inform, uniform, form'},
+  {level:3,type:'root',front:'port',back:'"carry" (Latin)',examples:'transport, export, report, port'},
+  {level:3,type:'root',front:'rupt',back:'"break" (Latin)',examples:'erupt, interrupt, corrupt, abrupt'},
+  {level:3,type:'root',front:'ject',back:'"throw" (Latin)',examples:'inject, reject, project, eject'},
+  {level:3,type:'root',front:'flect',back:'"bend" (Latin)',examples:'reflect, deflect, inflect'},
+  {level:3,type:'rule',front:'Y Spelling Rule',back:'Vowel before y → keep y. Consonant before y → change y to i (except -ing)',examples:'played · flies · flying'},
+  {level:3,type:'heart',front:'Heart Words L3',back:'Sight words — memorize by heart',examples:'there · would · have · where · should · again · any · could · been · many · says · against · above · through · put · because'},
+
+  // LEVEL 4
+  {level:4,type:'phonogram',front:'ue',back:'Says long /ū/ (rescue) or /oo/ (true)',examples:'rescue, cue / true, blue, clue'},
+  {level:4,type:'phonogram',front:'ei',back:'Says long /ē/ (ceiling) or /ā/ (vein)',examples:'ceiling, receive / vein, eight'},
+  {level:4,type:'phonogram',front:'ew',back:'Says long /ū/ (few) or /oo/ (grew)',examples:'few, dew / grew, flew, blew'},
+  {level:4,type:'phonogram',front:'eu',back:'Says long /ū/',examples:'feud, neuter, Europe'},
+  {level:4,type:'phonogram',front:'ui',back:'Says /oo/',examples:'juice, fruit, bruise, suit'},
+  {level:4,type:'phonogram',front:'eigh',back:'Says long /ā/',examples:'eight, weigh, sleigh, freight'},
+  {level:4,type:'phonogram',front:'y-e',back:'VCE — says long /ī/',examples:'type, style, byte, rhyme'},
+  {level:4,type:'root',front:'scrib/script',back:'"to write" (Latin)',examples:'describe, scripture, script'},
+  {level:4,type:'root',front:'spec/spect',back:'"to see or watch" (Latin)',examples:'inspect, spectacle, respect'},
+  {level:4,type:'root',front:'mit/mis',back:'"to send" (Latin)',examples:'submit, missile, transmit'},
+  {level:4,type:'root',front:'vert/vers',back:'"to turn" (Latin)',examples:'convert, reverse, divert'},
+  {level:4,type:'root',front:'dic/dict',back:'"to say, to tell" (Latin)',examples:'dictate, predict, verdict'},
+  {level:4,type:'root',front:'duc/duct',back:'"to lead" (Latin)',examples:'conduct, reduce, educate'},
+  {level:4,type:'root',front:'aqua',back:'"water" (Latin)',examples:'aquarium, aquatic, aqueduct'},
+  {level:4,type:'root',front:'fer',back:'"to bear, to yield" (Latin)',examples:'transfer, offer, fertile'},
+  {level:4,type:'root',front:'fac/fact',back:'"to make, to do" (Latin)',examples:'factory, manufacture, affect'},
+  {level:4,type:'root',front:'spir',back:'"to breathe" (Latin)',examples:'inspire, spirit, respire'},
+  {level:4,type:'root',front:'vid/vis',back:'"to see" (Latin)',examples:'vision, video, evident, visit'},
+  {level:4,type:'suffix',front:'-ar',back:'"pertaining to"',examples:'molar, polar, solar, circular'},
+  {level:4,type:'suffix',front:'-ure/-ture',back:'"state of, process, function"',examples:'picture, nature, capture'},
+  {level:4,type:'suffix',front:'-ous',back:'"full of, having"',examples:'famous, nervous, joyous'},
+  {level:4,type:'suffix',front:'-ic',back:'"of, pertaining to, characterized by"',examples:'rustic, magic, logic, comic'},
+  {level:4,type:'suffix',front:'-ible/-able',back:'"able to, can do"',examples:'dependable, visible, flexible'},
+  {level:4,type:'suffix',front:'-ive',back:'"causing or making"',examples:'captive, active, creative'},
+  {level:4,type:'suffix',front:'-or',back:'"one who or that which"',examples:'doctor, actor, conductor'},
+  {level:4,type:'suffix',front:'-tian/-tial',back:'ti as /sh/: -tian, -tial, -tious, -tient',examples:'musician, partial, patient'},
+  {level:4,type:'suffix',front:'-cian/-cial',back:'ci as /sh/: -cian, -cial, -cious, -cient',examples:'magician, special, efficient'},
+  {level:4,type:'prefix',front:'octo-',back:'"eight" (Latin number prefix)',examples:'October, octopus, octagon'},
+  {level:4,type:'prefix',front:'dec/deca-',back:'"ten" (Latin number prefix)',examples:'decade, decimal, decathlon'},
+  {level:4,type:'prefix',front:'cent-',back:'"hundred" (Latin number prefix)',examples:'century, centimeter, percent'},
+  {level:4,type:'prefix',front:'mille-',back:'"thousand" (Latin number prefix)',examples:'millennium, millimeter, mile'},
+  {level:4,type:'rule',front:'Polysyllable Doubling',back:'Multi-syllable: double before vowel suffix IF accent is on last syllable',examples:'begin → beginning'},
+  {level:4,type:'heart',front:'Heart Words L4',back:'Sight words — memorize by heart',examples:'walk · talk · chalk · sure · sugar · friend · buy · build · though · tough · enough · rough · their · people'},
+
+  // LEVEL 5
+  {level:5,type:'phonogram',front:'rh',back:'Silent initial RH — says /r/',examples:'rhyme, rhythm, rhinoceros'},
+  {level:5,type:'phonogram',front:'gh',back:'Silent initial GH — says /g/',examples:'ghost, ghetto, ghastly'},
+  {level:5,type:'phonogram',front:'gn',back:'Silent initial GN — says /n/',examples:'gnat, gnaw, gnome, gnu'},
+  {level:5,type:'phonogram',front:'gu',back:'Silent initial GU — says /g/',examples:'guess, guide, guard, guitar'},
+  {level:5,type:'phonogram',front:'mb',back:'Silent final MB — says /m/',examples:'lamb, bomb, climb, thumb'},
+  {level:5,type:'phonogram',front:'mn',back:'Silent final MN — says /m/',examples:'column, autumn, hymn, solemn'},
+  {level:5,type:'phonogram',front:'ch as /k/',back:'CH from Greek says /k/',examples:'Christmas, chorus, chaos, chrome'},
+  {level:5,type:'phonogram',front:'ch as /sh/',back:'CH from French says /sh/',examples:'Chicago, chef, machine, chute'},
+  {level:5,type:'phonogram',front:'y as /ĭ/',back:'Y in closed syllable says short i',examples:'gym, system, symbol, mystery'},
+  {level:5,type:'phonogram',front:'-aught/-ought',back:'Uncommon vowel team — says /ot/',examples:'caught, taught / bought, thought'},
+  {level:5,type:'phonogram',front:'ou (trouble)',back:'Uncommon — says short /ŭ/',examples:'trouble, country, cousin, touch'},
+  {level:5,type:'phonogram',front:'que',back:'French-influenced — says /k/',examples:'antique, unique, opaque, clique'},
+  {level:5,type:'phonogram',front:'gue',back:'French-influenced — says /g/',examples:'vague, league, tongue, plague'},
+  {level:5,type:'root',front:'hydro-',back:'"water" (Greek)',examples:'hydrant, hydrogen, hydroplane'},
+  {level:5,type:'root',front:'photo-',back:'"light" (Greek)',examples:'photograph, photon, photosynthesis'},
+  {level:5,type:'root',front:'-logy',back:'"the study of" (Greek)',examples:'biology, geology, psychology'},
+  {level:5,type:'root',front:'meter/metr-',back:'"measure" (Greek)',examples:'thermometer, metric, diameter'},
+  {level:5,type:'root',front:'bio-',back:'"life" (Greek)',examples:'biology, biography, biome'},
+  {level:5,type:'root',front:'auto-',back:'"self" (Greek)',examples:'automatic, autograph, automobile'},
+  {level:5,type:'root',front:'therm-',back:'"heat or hot" (Greek)',examples:'thermometer, thermos, thermal'},
+  {level:5,type:'root',front:'micro-',back:'"small" (Greek)',examples:'microscope, microwave, microphone'},
+  {level:5,type:'root',front:'phon/phono-',back:'"sound" (Greek)',examples:'telephone, microphone, phonics'},
+  {level:5,type:'root',front:'gram/graph-',back:'"written or drawn" (Greek)',examples:'photograph, paragraph, diagram'},
+  {level:5,type:'root',front:'geo-',back:'"earth" (Greek)',examples:'geography, geology, geometry'},
+  {level:5,type:'suffix',front:'-age',back:'"result of action"',examples:'village, damage, storage, package'},
+  {level:5,type:'suffix',front:'-al',back:'"relating to"',examples:'formal, natural, seasonal'},
+  {level:5,type:'suffix',front:'-ance/-ence',back:'"state or quality of"',examples:'instance, sentence, distance'},
+  {level:5,type:'heart',front:'Heart Words L5',back:'Sight words — memorize by heart',examples:'through · thought · beauty · who · whose · heart · busy'},
+];
+
+/* ============================================================
+   V4 PROMPTS
+   ============================================================ */
+const V4_PROMPTS = {
+  'short i': 'What sound does short i make?',
+  'short a': 'What sound does short a make?',
+  'short o': 'What sound does short o make?',
+  'short u': 'What sound does short u make?',
+  'short e': 'What sound does short e make?',
+  'sh': 'Say the sound — then give two words!',
+  'ch': 'Say the sound — then give two words!',
+  'wh': 'Say the sound — then give two words!',
+  'th': 'Say BOTH sounds this digraph can make!',
+  'ck': 'What sound does ck make — and when do you use it?',
+  'qu': 'What sound does qu make?',
+  'a-e': 'What sound does this pattern make? Say a word!',
+  'i-e': 'What sound does this pattern make? Say a word!',
+  'o-e': 'What sound does this pattern make? Say a word!',
+  'u-e': 'What TWO sounds can this pattern make? Say a word for each!',
+  '-ing': 'What does this suffix do? Use it in a word!',
+  '-ed': 'What are the THREE sounds this suffix can make?',
+  'FLoSS Rule': 'Explain the FLoSS rule out loud — give an example!',
+  'Silent E Rule': 'Explain the Silent E rule — give two examples!',
+  '111 Doubling Rule': 'Explain the 111 rule out loud. Give an example!',
+  'Y Spelling Rule': 'Explain the Y rule — when do you change Y to I?',
+  'VCCV Pattern': 'Explain VCCV — where do you divide the word?',
+  'c/k Rule': 'Explain the c/k rule — when do you use each?',
+  'k/ck Rule': 'Explain when to use CK — give two examples!',
+  'Polysyllable Doubling': 'Explain when to double in multi-syllable words!',
+  'open syllable': 'What is an open syllable? How do you know the vowel is long?',
+  '-tion': 'What sound does -tion make at the end of a word?',
+  '-sion': 'What are the TWO sounds -sion can make?',
+  'soft c': 'When does C say /s/? Give two examples!',
+  'soft g': 'When does G say /j/? Give two examples!',
+  'ph': 'What sound does ph make? Where does it come from?',
+  'kn': 'What does kn say — which letter is silent?',
+  'wr': 'What does wr say — which letter is silent?',
+};
+
+function getV4Prompt(c) {
+  if (V4_PROMPTS[c.front]) return V4_PROMPTS[c.front];
+  if (c.type === 'root')    return `What does "${c.front}" mean? Give two example words!`;
+  if (c.type === 'prefix')  return `What does ${c.front} mean? Give two words that use it!`;
+  if (c.type === 'suffix')  return `What does ${c.front} mean? Build a word using it!`;
+  if (c.type === 'rule')    return `Explain this rule out loud. Give an example!`;
+  if (c.type === 'heart')   return `Read this heart word list and say each one in a sentence!`;
+  return `Say the sound(s) this makes — then give two example words!`;
+}
+
+/* ============================================================
+   RENDER HELPERS
+   ============================================================ */
+function renderFront(front, type, level) {
+  const sz = cardSize(front);
+  return `
+    <span class="card-tag tag-${type}">${TYPE_LABELS[type]}</span>
+    <span class="level-tag">L${level}</span>
+    <div class="card-main ${sz}">${front}</div>
+    <div class="flip-hint">tap to flip</div>`;
+}
+function renderBack(back, examples, type, level) {
+  return `
+    <span class="card-tag tag-${type}">${TYPE_LABELS[type]}</span>
+    <span class="level-tag">L${level}</span>
+    <div class="back-content">
+      <div class="back-row"><div class="back-label">Meaning / Sound</div><div class="back-value">${back}</div></div>
+      <div class="back-row"><div class="back-label">Examples</div><div class="back-value small">${examples}</div></div>
+    </div>`;
+}
+
+/* ============================================================
+   V1 — FLIP & QUIZ
+   ============================================================ */
+const v1 = {
+  activeLevels: new Set([1]),
+  activeTypes:  new Set(TYPES),
+  deck: [], idx: 0, flipped: false,
+
+  init() {
+    this.buildDeck(); this.renderPills(); this.renderCard();
+  },
+  buildDeck() {
+    this.deck = CARDS.filter(c => this.activeLevels.has(c.level) && this.activeTypes.has(c.type));
+    this.idx = 0; this.flipped = false;
+  },
+  renderPills() {
+    document.getElementById('v1LevelPills').innerHTML = [1,2,3,4,5].map(l =>
+      `<button class="level-pill${this.activeLevels.has(l)?' active':''}" onclick="v1ToggleLevel(${l})">Level ${l}</button>`
+    ).join('');
+    document.getElementById('v1TypePills').innerHTML = TYPES.map(t =>
+      `<button class="type-pill t-${t}${this.activeTypes.has(t)?' active':''}" onclick="v1ToggleType('${t}')">${TYPE_LABELS[t]}</button>`
+    ).join('');
+  },
+  renderCard() {
+    if (!this.deck.length) {
+      document.getElementById('v1CardFront').innerHTML = `<div style="text-align:center;color:var(--ink-faint);padding:30px;font-size:0.9rem">No cards match.<br>Try selecting more levels or types.</div>`;
+      document.getElementById('v1CardBack').innerHTML = '';
+      document.getElementById('v1ProgressText').textContent = '0 cards';
+      document.getElementById('v1ProgressFill').style.width = '0%';
+      document.getElementById('v1PrevBtn').disabled = true;
+      document.getElementById('v1NextBtn').disabled = true;
+      return;
+    }
+    const c = this.deck[this.idx];
+    document.getElementById('v1CardBody').classList.remove('flipped');
+    this.flipped = false;
+    document.getElementById('v1CardFront').innerHTML = renderFront(c.front, c.type, c.level);
+    document.getElementById('v1CardBack').innerHTML  = renderBack(c.back, c.examples, c.type, c.level);
+
+    const pct = this.deck.length > 1 ? (this.idx / (this.deck.length - 1)) * 100 : 100;
+    document.getElementById('v1ProgressFill').style.width = pct + '%';
+    document.getElementById('v1ProgressText').textContent = `Card ${this.idx + 1} of ${this.deck.length}`;
+    document.getElementById('v1DeckLabel').textContent = [...this.activeLevels].sort().map(l => `L${l}`).join(', ');
+    document.getElementById('v1PrevBtn').disabled = this.idx === 0;
+    document.getElementById('v1NextBtn').disabled = this.idx === this.deck.length - 1;
+  },
+  flip() { this.flipped = !this.flipped; document.getElementById('v1CardBody').classList.toggle('flipped', this.flipped); },
+  prev() { if (this.idx > 0) { this.idx--; this.renderCard(); } },
+  next() { if (this.idx < this.deck.length - 1) { this.idx++; this.renderCard(); } },
+  shuffle() { shuffleArr(this.deck); this.idx = 0; this.renderCard(); },
+  toggleLevel(l) { this.activeLevels.has(l) ? this.activeLevels.delete(l) : this.activeLevels.add(l); this.buildDeck(); this.renderPills(); this.renderCard(); },
+  toggleType(t)  { this.activeTypes.has(t)  ? this.activeTypes.delete(t)  : this.activeTypes.add(t);  this.buildDeck(); this.renderPills(); this.renderCard(); },
+};
+function v1Flip()             { v1.flip(); }
+function v1Prev()             { v1.prev(); }
+function v1Next()             { v1.next(); }
+function v1Shuffle()          { v1.shuffle(); }
+function v1ToggleLevel(l)     { v1.toggleLevel(l); }
+function v1ToggleType(t)      { v1.toggleType(t); }
+
+/* ============================================================
+   V2 — STARS & STREAKS
+   ============================================================ */
+const v2 = {
+  activeLevels: new Set([1,2]),
+  deck: [], idx: 0, flipped: false, answered: false,
+  correct: 0, streak: 0, total: 0,
+
+  init() { this.buildDeck(); this.renderPills(); this.renderCard(); this.updateStats(); this.renderStars(); },
+  buildDeck() {
+    this.deck = CARDS.filter(c => this.activeLevels.has(c.level));
+    this.idx = 0; this.flipped = false; this.answered = false;
+  },
+  renderPills() {
+    document.getElementById('v2LevelPills').innerHTML = [1,2,3,4,5].map(l =>
+      `<button class="level-pill${this.activeLevels.has(l)?' active':''}" onclick="v2ToggleLevel(${l})">Level ${l}</button>`
+    ).join('');
+  },
+  updateStats() {
+    document.getElementById('v2Correct').textContent = this.correct;
+    document.getElementById('v2Streak').textContent  = this.streak + (this.streak >= 3 ? '🔥' : '');
+    document.getElementById('v2Total').textContent   = this.total;
+  },
+  renderStars() {
+    const lit = Math.min(this.streak, 10);
+    document.getElementById('v2StarsRow').innerHTML = Array.from({length:10},(_,i) =>
+      `<span class="star${i<lit?' lit':''}">★</span>`
+    ).join('');
+  },
+  renderCard() {
+    if (!this.deck.length) return;
+    const c = this.deck[this.idx];
+    this.answered = false; this.flipped = false;
+    document.getElementById('v2CardBody').classList.remove('flipped');
+    document.getElementById('v2MissedBtn').disabled = true;
+    document.getElementById('v2GotItBtn').disabled  = true;
+    document.getElementById('v2CardFront').innerHTML = renderFront(c.front, c.type, c.level);
+    document.getElementById('v2CardBack').innerHTML  = renderBack(c.back, c.examples, c.type, c.level);
+    const pct = this.deck.length > 1 ? (this.idx / (this.deck.length - 1)) * 100 : 100;
+    document.getElementById('v2ProgFill').style.width = pct + '%';
+    document.getElementById('v2ProgLabel').textContent = `${this.idx + 1} / ${this.deck.length}`;
+  },
+  cardClick() { if (!this.answered) this.flip(); },
+  flip() {
+    this.flipped = !this.flipped;
+    document.getElementById('v2CardBody').classList.toggle('flipped', this.flipped);
+    if (this.flipped) {
+      document.getElementById('v2MissedBtn').disabled = false;
+      document.getElementById('v2GotItBtn').disabled  = false;
+    }
+  },
+  answer(gotIt) {
+    if (!this.deck.length) return;
+    this.answered = true; this.total++;
+    if (gotIt) { this.correct++; this.streak++; } else { this.streak = 0; }
+    this.updateStats(); this.renderStars();
+    document.getElementById('v2MissedBtn').disabled = true;
+    document.getElementById('v2GotItBtn').disabled  = true;
+    if (this.idx < this.deck.length - 1) {
+      setTimeout(() => { this.idx++; this.renderCard(); }, 500);
+    } else {
+      setTimeout(() => this.showCelebration(), 600);
+    }
+  },
+  showCelebration() {
+    const pct   = this.total > 0 ? Math.round((this.correct / this.total) * 100) : 0;
+    const emoji = pct >= 90 ? '🌟' : pct >= 70 ? '🎉' : '💪';
+    const title = pct >= 90 ? 'Superstar!'   : pct >= 70 ? 'Great job!' : 'Keep going!';
+    document.getElementById('v2CelebEmoji').textContent = emoji;
+    document.getElementById('v2CelebTitle').textContent = title;
+    document.getElementById('v2CelebSub').textContent   = `You got ${this.correct} of ${this.total} correct (${pct}%)`;
+    document.getElementById('v2Celebration').style.display = 'flex';
+  },
+  restart() {
+    document.getElementById('v2Celebration').style.display = 'none';
+    this.shuffle();
+  },
+  shuffle()     { shuffleArr(this.deck); this.idx = 0; this.renderCard(); },
+  resetStats()  { this.correct = 0; this.streak = 0; this.total = 0; this.updateStats(); this.renderStars(); },
+  toggleLevel(l) { this.activeLevels.has(l) ? this.activeLevels.delete(l) : this.activeLevels.add(l); this.buildDeck(); this.renderPills(); this.renderCard(); },
+};
+function v2CardClick()    { v2.cardClick(); }
+function v2Answer(g)      { v2.answer(g); }
+function v2Shuffle()      { v2.shuffle(); }
+function v2ResetStats()   { v2.resetStats(); }
+function v2Restart()      { v2.restart(); }
+function v2ToggleLevel(l) { v2.toggleLevel(l); }
+
+/* ============================================================
+   V3 — SORT YOUR CARDS
+   ============================================================ */
+const v3 = {
+  activeLevels: new Set([1,2]),
+  unsorted: [], learning: [], mastered: [],
+  idx: 0, flipped: false,
+
+  init() { this.buildDeck(); this.renderPills(); this.renderCard(); this.renderPiles(); },
+  buildDeck() {
+    this.unsorted = shuffleArr(CARDS.filter(c => this.activeLevels.has(c.level)).slice());
+    this.learning = []; this.mastered = [];
+    this.idx = 0; this.flipped = false;
+  },
+  renderPills() {
+    document.getElementById('v3LevelPills').innerHTML = [1,2,3,4,5].map(l =>
+      `<button class="level-pill${this.activeLevels.has(l)?' active':''}" onclick="v3ToggleLevel(${l})">Level ${l}</button>`
+    ).join('');
+  },
+  flip() {
+    this.flipped = !this.flipped;
+    document.getElementById('v3CardBody').classList.toggle('flipped', this.flipped);
+    if (this.flipped) {
+      document.getElementById('v3LearningBtn').disabled = false;
+      document.getElementById('v3MasteredBtn').disabled = false;
+    }
+  },
+  sort(pile) {
+    if (!this.unsorted.length) return;
+    const c = this.unsorted[this.idx];
+    if (pile === 'learning') this.learning.push(c); else this.mastered.push(c);
+    this.unsorted.splice(this.idx, 1);
+    if (!this.unsorted.length) { this.renderCard(); this.renderPiles(); return; }
+    if (this.idx >= this.unsorted.length) this.idx = 0;
+    this.flipped = false;
+    document.getElementById('v3CardBody').classList.remove('flipped');
+    document.getElementById('v3LearningBtn').disabled = true;
+    document.getElementById('v3MasteredBtn').disabled = true;
+    this.renderCard(); this.renderPiles();
+  },
+  renderCard() {
+    document.getElementById('v3LearningBtn').disabled = true;
+    document.getElementById('v3MasteredBtn').disabled = true;
+    this.flipped = false;
+    document.getElementById('v3CardBody').classList.remove('flipped');
+    const total = this.unsorted.length + this.learning.length + this.mastered.length;
+    const done  = this.learning.length + this.mastered.length;
+    document.getElementById('v3ProgFill').style.width = (total > 0 ? (done / total) * 100 : 0) + '%';
+    document.getElementById('v3ProgLabel').textContent = `${this.unsorted.length} left`;
+    if (!this.unsorted.length) {
+      document.getElementById('v3CardFront').innerHTML = `<div class="done-state"><div class="done-emoji">🎉</div><div class="done-msg">All sorted!<br>${this.mastered.length} Got It · ${this.learning.length} Still Learning</div></div>`;
+      document.getElementById('v3CardBack').innerHTML = '';
+      return;
+    }
+    const c = this.unsorted[this.idx];
+    document.getElementById('v3CardFront').innerHTML = renderFront(c.front, c.type, c.level);
+    document.getElementById('v3CardBack').innerHTML  = renderBack(c.back, c.examples, c.type, c.level);
+  },
+  renderPiles() {
+    document.getElementById('v3LearningCount').textContent = this.learning.length;
+    document.getElementById('v3MasteredCount').textContent = this.mastered.length;
+    document.getElementById('v3LearningCards').innerHTML = this.learning.map(c =>
+      `<div class="mini-card"><span class="mc-dot dot-${c.type}"></span><span>${c.front}</span></div>`
+    ).join('');
+    document.getElementById('v3MasteredCards').innerHTML = this.mastered.map(c =>
+      `<div class="mini-card"><span class="mc-dot dot-${c.type}"></span><span>${c.front}</span></div>`
+    ).join('');
+  },
+  shuffle()      { shuffleArr(this.unsorted); this.idx = 0; this.renderCard(); },
+  reset()        { this.buildDeck(); this.renderCard(); this.renderPiles(); },
+  toggleLevel(l) { this.activeLevels.has(l) ? this.activeLevels.delete(l) : this.activeLevels.add(l); this.buildDeck(); this.renderPills(); this.renderCard(); this.renderPiles(); },
+};
+function v3Flip()          { v3.flip(); }
+function v3Sort(p)         { v3.sort(p); }
+function v3Shuffle()       { v3.shuffle(); }
+function v3Reset()         { v3.reset(); }
+function v3ToggleLevel(l)  { v3.toggleLevel(l); }
+
+/* ============================================================
+   V4 — SAY IT OUT LOUD
+   ============================================================ */
+const v4 = {
+  activeLevels: new Set([1,2]),
+  activeTypes:  new Set(TYPES),
+  deck: [], idx: 0, flipped: false,
+  practiced: new Set(),
+
+  init() { this.buildDeck(); this.renderPills(); this.renderCard(); },
+  buildDeck() {
+    this.deck = CARDS.filter(c => this.activeLevels.has(c.level) && this.activeTypes.has(c.type));
+    this.idx = 0; this.flipped = false;
+  },
+  renderPills() {
+    document.getElementById('v4LevelPills').innerHTML = [1,2,3,4,5].map(l =>
+      `<button class="level-pill${this.activeLevels.has(l)?' active':''}" onclick="v4ToggleLevel(${l})">Level ${l}</button>`
+    ).join('');
+    document.getElementById('v4TypePills').innerHTML = TYPES.map(t =>
+      `<button class="type-pill${this.activeTypes.has(t)?' active':''}" onclick="v4ToggleType('${t}')">${TYPE_LABELS[t]}</button>`
+    ).join('');
+  },
+  renderCard() {
+    if (!this.deck.length) {
+      document.getElementById('v4CardFront').innerHTML = `<div style="text-align:center;color:var(--ink-faint);padding:30px;font-size:0.9rem">No cards match.<br>Try selecting more filters.</div>`;
+      document.getElementById('v4CardBack').innerHTML = '';
+      return;
+    }
+    this.flipped = false;
+    document.getElementById('v4CardBody').classList.remove('flipped');
+    const c = this.deck[this.idx];
+    document.getElementById('v4PromptText').textContent = getV4Prompt(c);
+    const sz = cardSize(c.front);
+    document.getElementById('v4CardFront').innerHTML = `
+      <span class="card-tag tag-${c.type}">${TYPE_LABELS[c.type]}</span>
+      <span class="level-tag">L${c.level}</span>
+      <div class="card-main ${sz}">${c.front}</div>
+      <div class="speak-prompt"><span class="pulse">🎤</span> Say it out loud!</div>
+      <div class="flip-hint">tap to reveal</div>`;
+    document.getElementById('v4CardBack').innerHTML = renderBack(c.back, c.examples, c.type, c.level);
+    const pct = this.deck.length > 1 ? (this.idx / (this.deck.length - 1)) * 100 : 100;
+    document.getElementById('v4ProgFill').style.width = pct + '%';
+    document.getElementById('v4ProgLabel').textContent = `Card ${this.idx + 1} of ${this.deck.length}`;
+    document.getElementById('v4PrevBtn').disabled = this.idx === 0;
+    document.getElementById('v4NextBtn').disabled = this.idx === this.deck.length - 1;
+    this.renderChecklist();
+  },
+  flip() {
+    this.flipped = !this.flipped;
+    document.getElementById('v4CardBody').classList.toggle('flipped', this.flipped);
+    if (this.flipped && this.deck.length) {
+      this.practiced.add(this.deck[this.idx].front);
+      this.renderChecklist();
+    }
+  },
+  prev() { if (this.idx > 0) { this.idx--; this.renderCard(); } },
+  next() { if (this.idx < this.deck.length - 1) { this.idx++; this.renderCard(); } },
+  shuffle() { shuffleArr(this.deck); this.idx = 0; this.renderCard(); },
+  renderChecklist() {
+    const recent = this.deck.slice(Math.max(0, this.idx - 7), this.idx + 1);
+    document.getElementById('v4ChecklistItems').innerHTML = recent.map(c => {
+      const done = this.practiced.has(c.front);
+      const safe = c.front.replace(/'/g, "\\'");
+      return `<div class="chk-item${done?' checked':''}" onclick="v4TogglePracticed('${safe}')">${done?'✓ ':''}<span>${c.front}</span></div>`;
+    }).join('');
+  },
+  togglePracticed(f) { this.practiced.has(f) ? this.practiced.delete(f) : this.practiced.add(f); this.renderChecklist(); },
+  toggleLevel(l) { this.activeLevels.has(l) ? this.activeLevels.delete(l) : this.activeLevels.add(l); this.buildDeck(); this.renderPills(); this.renderCard(); },
+  toggleType(t)  { this.activeTypes.has(t)  ? this.activeTypes.delete(t)  : this.activeTypes.add(t);  this.buildDeck(); this.renderPills(); this.renderCard(); },
+};
+function v4Flip()              { v4.flip(); }
+function v4Prev()              { v4.prev(); }
+function v4Next()              { v4.next(); }
+function v4Shuffle()           { v4.shuffle(); }
+function v4ToggleLevel(l)      { v4.toggleLevel(l); }
+function v4ToggleType(t)       { v4.toggleType(t); }
+function v4TogglePracticed(f)  { v4.togglePracticed(f); }
+
+/* ============================================================
+   KEYBOARD SHORTCUTS (active screen only)
+   ============================================================ */
+document.addEventListener('keydown', e => {
+  const active = document.querySelector('.screen.active');
+  if (!active) return;
+  const id = active.id;
+  if (id === 'v1Screen') {
+    if (e.key === ' ' || e.key === 'Enter') v1.flip();
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') v1.next();
+    else if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   v1.prev();
+  } else if (id === 'v2Screen') {
+    if (e.key === ' ' || e.key === 'Enter') { if (!v2.flipped) v2.flip(); }
+    else if (e.key === 'ArrowRight' && v2.flipped && !v2.answered) v2.answer(true);
+    else if (e.key === 'ArrowLeft'  && v2.flipped && !v2.answered) v2.answer(false);
+  } else if (id === 'v3Screen') {
+    if (e.key === ' ') v3.flip();
+    else if (e.key === 'ArrowRight' && v3.flipped) v3.sort('mastered');
+    else if (e.key === 'ArrowLeft'  && v3.flipped) v3.sort('learning');
+  } else if (id === 'v4Screen') {
+    if (e.key === ' ' || e.key === 'Enter') v4.flip();
+    else if (e.key === 'ArrowRight') v4.next();
+    else if (e.key === 'ArrowLeft')  v4.prev();
+  }
+});
+
+/* ============================================================
+   INIT ALL
+   ============================================================ */
+v1.init();
+v2.init();
+v3.init();
+v4.init();
+</script>
+</body>
+</html>
